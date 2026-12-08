@@ -122,6 +122,8 @@
 \newcommand{\cw@cityyear}{}
 \newcommand{\cw@direction}{}
 \newcommand{\cw@profile}{}
+% Руководитель. Со звёздочкой, чтобы \ifx в титуле мог сравнить поле с \@empty.
+\newcommand*{\cw@supervisor}{}
 
 % --- Команды настройки ---
 \newcommand{\cwtopic}[1]{%
@@ -150,6 +152,10 @@
 
 \newcommand{\cwprofile}[1]{%
   \renewcommand{\cw@profile}{#1}%
+}
+
+\newcommand{\cwsupervisor}[1]{%
+  \renewcommand*{\cw@supervisor}{#1}%
 }
 
 % --- Проверка темы ---
@@ -239,7 +245,12 @@
       Допущен к защите\\[0.2cm]
       Руководитель:\\[0.3cm]
 
-      \rule{\linewidth}{0.4pt}\\
+      % Если руководитель задан, он стоит на линии; иначе линия пустая, как в исходном шаблоне.
+      \ifx\cw@supervisor\@empty
+        \rule{\linewidth}{0.4pt}\\
+      \else
+        \underline{\makebox[\linewidth][l]{\cw@supervisor}}\\
+      \fi
       {\footnotesize
         учёная степень, учёное звание, ФИО
       }\\[0.5cm]

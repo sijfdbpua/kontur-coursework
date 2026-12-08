@@ -39,7 +39,15 @@ TITLE = {
     'cityyear': 'Москва 2026',
     'direction': '09.03.02 Информационные системы и технологии',
     'profile': 'Большие данные и машинное обучение',
+    # Руководитель по странице преподавателя на сайте университета. Пустая строка оставит линию пустой.
+    'supervisor': 'канд.\u00a0физ.-мат.\u00a0наук, доцент Калитвин\u00a0В.\u00a0А.',
 }
+# Элементы w:pPr, которые по схеме OOXML идут после w:pBdr: граница абзаца вставляется перед ними.
+PPR_AFTER_BORDER = ('w:shd', 'w:tabs', 'w:suppressAutoHyphens', 'w:kinsoku', 'w:wordWrap', 'w:overflowPunct',
+                    'w:topLinePunct', 'w:autoSpaceDE', 'w:autoSpaceDN', 'w:bidi', 'w:adjustRightInd',
+                    'w:snapToGrid', 'w:spacing', 'w:ind', 'w:contextualSpacing', 'w:mirrorIndents',
+                    'w:suppressOverlap', 'w:jc', 'w:textDirection', 'w:textAlignment', 'w:textboxTightWrap',
+                    'w:outlineLvl', 'w:divId', 'w:cnfStyle', 'w:rPr', 'w:sectPr', 'w:pPrChange')
 SPECIAL = {'Введение': 'intro', 'Заключение': 'conclusion',
            'Список использованных источников': 'bib', 'Приложения': 'appendix'}
 PANEL = 'абвгде'
@@ -380,6 +388,7 @@ def build_tex(doc, sources):
         r'\cwcityyear{%s}' % t['cityyear'],
         r'\cwdirection{%s}' % t['direction'],
         r'\cwprofile{%s}' % t['profile'],
+        r'\cwsupervisor{%s}' % t['supervisor'].replace('\u00a0', '~'),
         r'\begin{document}',
         r'\cwtitle',
         r'{\singlespacing\setlength{\cftbeforetoctitleskip}{0pt}\tableofcontents\par}',
@@ -679,15 +688,18 @@ def build_docx(doc, sources, path, plan=None, marks=False):
         par.paragraph_format.space_after = Pt(3)
         run = par.add_run(text)
         run.font.size, run.bold = Pt(10), bold
+    def bottom_rule(par, val, size):
+        """Линия под абзацем во всю его ширину, от левого отступа до правого поля."""
+        border = OxmlElement('w:pBdr')
+        bottom = OxmlElement('w:bottom')
+        for attr, value in (('val', val), ('sz', size), ('space', '1'), ('color', '000000')):
+            bottom.set(qn('w:' + attr), value)
+        border.append(bottom)
+        par._p.get_or_add_pPr().insert_element_before(border, *PPR_AFTER_BORDER)
+
     rule = p(style='Титул', after=10)
     rule.paragraph_format.space_before = Pt(4)
-    ppr = rule._p.get_or_add_pPr()
-    border = OxmlElement('w:pBdr')
-    bottom = OxmlElement('w:bottom')
-    for attr, value in (('val', 'double'), ('sz', '6'), ('space', '1'), ('color', '000000')):
-        bottom.set(qn('w:' + attr), value)
-    border.append(bottom)
-    ppr.append(border)
+    bottom_rule(rule, 'double', '6')
     p('Институт экономики и управления', 'Титул')
     p('Кафедра статистики и кибернетики', 'Титул', after=12)
     p('Направление: ' + TITLE['direction'], 'Титул')
@@ -698,12 +710,15 @@ def build_docx(doc, sources, path, plan=None, marks=False):
     topic.paragraph_format.line_spacing = 1.15
     block = [('Выполнил:', 0), ('Студент %s курса группы %s' % (TITLE['course'], TITLE['group']), 0),
              (TITLE['student'], 8), ('Дата регистрации КП', 0), ('на кафедре: ______________________', 8),
-             ('Допущен к защите', 0), ('Руководитель:', 6), ('_____________________________________', 0),
+             ('Допущен к защите', 0), ('Руководитель:', 6),
+             (TITLE['supervisor'] or '_____________________________________', 0),
              ('учёная степень, учёное звание, ФИО', 8), ('Члены комиссии:', 6)]
     for text, after in block:
         par = p(text, 'Титул', align=WD_ALIGN_PARAGRAPH.LEFT, left=8.2, after=after)
         if text.startswith('учёная'):
             par.runs[0].font.size = Pt(10)
+        elif text == TITLE['supervisor']:
+            bottom_rule(par, 'single', '4')  # руководитель стоит на линии, как в LaTeX-версии
     for _ in range(3):
         p('__________________________   ________', 'Титул', align=WD_ALIGN_PARAGRAPH.LEFT, left=8.2)
         p('учёная степень, учёное звание, ФИО          подпись', 'Титул', align=WD_ALIGN_PARAGRAPH.LEFT,
