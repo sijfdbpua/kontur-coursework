@@ -28,8 +28,8 @@ def backup(source, output):
 
 
 def main():
-    parser = argparse.ArgumentParser(description='Резервная копия базы Контур')
-    parser.add_argument('--source', type=Path, default=Path(os.environ.get('KONTUR_DATA_DIR', ROOT / 'data')) / 'kontur.sqlite')
+    parser = argparse.ArgumentParser(description='Резервная копия базы АгроКонтур')
+    parser.add_argument('--source', type=Path, default=Path(os.environ.get('AGROKONTUR_DATA_DIR', ROOT / 'data')) / 'agrokontur.sqlite')
     parser.add_argument('--output', type=Path, required=True, help='Новый файл; существующий не перезаписывается')
     args = parser.parse_args()
     try:

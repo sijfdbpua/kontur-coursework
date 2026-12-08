@@ -1,13 +1,30 @@
 digraph schema {
- graph [rankdir=LR,bgcolor="white",nodesep="0.7",ranksep="1.0",pad="0.25"];
- node [shape=record,fontname="DejaVu Sans",fontsize=13,style=filled,fillcolor="#F1F6F3",color="#27594D",margin="0.18,0.13"];
- edge [fontname="DejaVu Sans",fontsize=11,color="#596E67"];
- users [label="{users — пользователи|id · PK\lusername · UNIQUE\lname\lrole\lpassword_hash\l}"];
- assets [label="{assets — оборудование|id · PK\lname\llocation\linventory_no · UNIQUE\l}"];
- tickets [label="{tickets — заявки|id · PK\ltitle / description\lasset_id · FK\lassignee_id · FK, NULL\lcreated_by · FK\lpriority / status\lresolution\lcreated_at / updated_at\lversion\l}"];
- events [label="{events — история|id · PK\lticket_id · FK\lactor_id · FK\lkind / body\lcreated_at\l}"];
- users -> tickets [label="1 : N\nавтор / исполнитель"];
- assets -> tickets [label="1 : N"];
- tickets -> events [label="1 : N"];
- users -> events [label="1 : N\nавтор события", constraint=false];
+ graph [rankdir=LR, newrank=true, bgcolor="white", nodesep="0.22", ranksep="0.75", pad="0.2"];
+ node [shape=plain, fontname="DejaVu Sans", fontsize=14];
+ edge [fontname="DejaVu Sans", fontsize=12.5, color="#5A6E66", fontcolor="#33473F", penwidth=1.4, arrowhead=crow, arrowtail=none, dir=forward, arrowsize=1.1];
+ users [label=<<table border="1" cellborder="0" cellspacing="0" cellpadding="5" color="#164E45" bgcolor="#F3F7F5">
+  <tr><td bgcolor="#164E45" align="left"><font color="white"><b>users</b> — пользователи</font></td></tr>
+  <tr><td align="left" port="id">id · PK</td></tr><tr><td align="left">username · UNIQUE</td></tr><tr><td align="left">name</td></tr>
+  <tr><td align="left">role · dispatcher | mechanic</td></tr><tr><td align="left">position — должность</td></tr><tr><td align="left">password_hash</td></tr></table>>];
+ assets [label=<<table border="1" cellborder="0" cellspacing="0" cellpadding="5" color="#164E45" bgcolor="#F3F7F5">
+  <tr><td bgcolor="#164E45" align="left"><font color="white"><b>assets</b> — техника</font></td></tr>
+  <tr><td align="left" port="id">id · PK</td></tr><tr><td align="left">name</td></tr><tr><td align="left">category — группа техники</td></tr>
+  <tr><td align="left">location — место базирования</td></tr><tr><td align="left">inventory_no · UNIQUE</td></tr></table>>];
+ tickets [label=<<table border="1" cellborder="0" cellspacing="0" cellpadding="5" color="#164E45" bgcolor="#F3F7F5">
+  <tr><td bgcolor="#164E45" align="left"><font color="white"><b>tickets</b> — заявки</font></td></tr>
+  <tr><td align="left" port="id">id · PK</td></tr><tr><td align="left">title / description</td></tr><tr><td align="left" port="asset">asset_id · FK</td></tr>
+  <tr><td align="left" bgcolor="#FBF0DE">kind — вид работ</td></tr><tr><td align="left" bgcolor="#FBF0DE">downtime — простой, 0 / 1</td></tr><tr><td align="left" bgcolor="#FBF0DE">site — место работ</td></tr>
+  <tr><td align="left">priority / status</td></tr><tr><td align="left" port="assignee">assignee_id · FK, NULL</td></tr><tr><td align="left" port="author">created_by · FK</td></tr>
+  <tr><td align="left">resolution — результат</td></tr><tr><td align="left">created_at / updated_at</td></tr><tr><td align="left">version</td></tr></table>>];
+ events [label=<<table border="1" cellborder="0" cellspacing="0" cellpadding="5" color="#164E45" bgcolor="#F3F7F5">
+  <tr><td bgcolor="#164E45" align="left"><font color="white"><b>events</b> — история</font></td></tr>
+  <tr><td align="left">id · PK</td></tr><tr><td align="left" port="ticket">ticket_id · FK</td></tr><tr><td align="left" port="actor">actor_id · FK</td></tr>
+  <tr><td align="left">kind / body</td></tr><tr><td align="left">created_at</td></tr></table>>];
+ {rank=same; assets; users;}
+ {rank=same; tickets; events;}
+ assets:id:e -> tickets:asset:w [label="1 : N"];
+ users:id:e -> events:actor:w [label="автор события"];
+ users:id:e -> tickets:author:w [label="автор"];
+ users:id:e -> tickets:assignee:w [label="исполнитель"];
+ tickets -> events [xlabel="1 : N  "];
 }
