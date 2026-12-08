@@ -1,0 +1,24 @@
+digraph lifecycle {
+ graph [rankdir=TB, newrank=true, bgcolor="white", pad="0.2", nodesep="0.55", ranksep="0.62", fontname="DejaVu Sans", labelloc=b, labeljust=c, label=<<table border="0" cellspacing="2" cellpadding="1"><tr><td colspan="3" height="12"></td></tr>
+  <tr><td align="left"><font color="#164E45" point-size="15"><b>Д</b> — диспетчер</font></td><td width="18"></td><td align="left"><font color="#9A5B1E" point-size="15"><b>М</b> — назначенный механик</font></td></tr>
+  <tr><td align="left" colspan="3"><font color="#33473F" point-size="14">Приоритет и отметку о простое диспетчер меняет<br align="left"/>в любом состоянии, кроме «Закрыта»<br align="left"/></font></td></tr></table>>];
+ node [shape=box, style="rounded,filled", fontname="DejaVu Sans", fontsize=17, penwidth=1.7, margin="0.2,0.12", color="#164E45", fillcolor="#EEF4F1"];
+ edge [fontname="DejaVu Sans", fontsize=14, penwidth=1.6, arrowsize=0.9];
+ start [label="Регистрация\nдиспетчером", style="rounded,dashed", fillcolor="white", color="#5A6E66", fontsize=15];
+ new [label="Новая"];
+ assigned [label="Назначена"];
+ progress [label="В работе", fillcolor="#E4EEF8", color="#2F5E8C"];
+ done [label="Выполнена", fillcolor="#FBF0DE", color="#9A6A35"];
+ closed [label="Закрыта", fillcolor="#DCEBE4"];
+ {rank=same; new; assigned; progress;}
+ {rank=same; closed; done;}
+ start -> new [label=" без\n исполнителя", color="#5A6E66", fontcolor="#33473F"];
+ start -> assigned [label=" с исполнителем", color="#5A6E66", fontcolor="#33473F"];
+ new -> assigned [label="назначить (Д)", color="#164E45", fontcolor="#164E45"];
+ new -> assigned [dir=back, style=dashed, label="снять\nисполнителя (Д)", color="#164E45", fontcolor="#164E45"];
+ assigned -> progress [label="начать\nработу (М)", color="#9A5B1E", fontcolor="#9A5B1E"];
+ progress -> done [label=" передать\n результат (М)", color="#9A5B1E", fontcolor="#9A5B1E"];
+ closed -> done [dir=back, label="принять\nработу (Д)", color="#164E45", fontcolor="#164E45"];
+ done -> assigned [label="вернуть на\nдоработку (Д)", color="#164E45", fontcolor="#164E45"];
+ closed -> assigned [label="открыть\nповторно (Д)", color="#164E45", fontcolor="#164E45"];
+}

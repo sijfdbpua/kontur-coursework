@@ -1,15 +1,15 @@
 digraph architecture {
- graph [rankdir=TB, bgcolor="white", pad="0.35", nodesep="0.6", ranksep="0.6"];
- node [shape=box, style="rounded,filled", fillcolor="#EFF5F3", color="#27594D", fontname="DejaVu Sans", fontsize=15, margin="0.22,0.17"];
- edge [color="#596E67", fontname="DejaVu Sans", fontsize=12];
- pc [label="Компьютер диспетчера\nБраузер · создание и контроль заявок"];
- phone [label="Телефон техника\nБраузер · выполнение и комментарии"];
- {rank=same; pc;phone;}
- server [label="Сервер на компьютере\nWaitress → Flask\nСессия → права → проверка данных", fillcolor="#DCECE5"];
- logic [label="Бизнес-правила\nПереходы статусов · проверка version\nЗаявка + событие в одной транзакции"];
- db [label="SQLite\nusers · assets · tickets · events",shape=cylinder,fillcolor="#FCF2DD"];
- pc -> server [label="HTTP / JSON"];
- phone -> server [label="HTTP / JSON\nлокальная сеть"];
+ graph [rankdir=TB, bgcolor="white", pad="0.3", nodesep="0.55", ranksep="0.55", fontname="DejaVu Sans"];
+ node [shape=box, style="rounded,filled", fillcolor="#EEF4F1", color="#164E45", penwidth=1.4, fontname="DejaVu Sans", fontsize=14, margin="0.22,0.15"];
+ edge [color="#5A6E66", penwidth=1.3, fontname="DejaVu Sans", fontsize=11.5, fontcolor="#33473F"];
+ pc [label=<<b>Компьютер диспетчера</b><br/>браузер: пульт, регистрация заявок,<br/>приёмка работ, экспорт CSV>];
+ phone [label=<<b>Телефоны механиков</b><br/>браузер: «Мои заявки», начало и завершение<br/>работ, черновики в памяти телефона>];
+ {rank=same; pc; phone;}
+ server [label=<<b>Сервер инженерной службы</b><br/>Waitress (4 потока) → Flask<br/>сеанс → CSRF и Origin → права → проверка полей>, fillcolor="#DCEBE4"];
+ logic [label=<<b>Предметные правила</b><br/>переходы статусов по ролям · простой и приоритет — у диспетчера<br/>проверка version · заявка и событие в одной транзакции>];
+ db [label=<<b>SQLite (журнал WAL)</b><br/>users · assets · tickets · events<br/>data/agrokontur.sqlite, ключ сеансов>, shape=cylinder, fillcolor="#FBF0DE", color="#9A6A35"];
+ pc -> server [label="  HTTP / JSON"];
+ phone -> server [label="  HTTP / JSON, локальная сеть\n  опрос раз в 5 с"];
  server -> logic;
- logic -> db [label="SQL с параметрами"];
+ logic -> db [label="  SQL с параметрами"];
 }
